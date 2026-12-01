@@ -663,6 +663,9 @@ private fun RatingBlock(flow: AddFlow) {
     val c = Mv.c
     val v = flow.ratingValue()
     val vs = if (v == Math.floor(v)) Js.toFixed(v, 0) else Js.toFixed(v, 1)
+    // my rating can be given only for a movie that is already watched (status Watched); other statuses show it dimmed and locked
+    val canRate = flow.fstat == "watched"
+    Column(Modifier.fillMaxWidth().alpha(if (canRate) 1f else 0.4f)) {
     DlgLabel("My rating") {
         MvText(if (v != 0.0) "($vs out of 10)" else "(out of 10)", size = 12.sp, weight = FontWeight.Bold, color = c.mut)
     }
@@ -680,6 +683,7 @@ private fun RatingBlock(flow: AddFlow) {
                     if (!st.isFocused && focused) flow.fmtFr()
                     focused = st.isFocused
                 },
+            enabled = canRate,
             singleLine = true,
             textStyle = mvTextStyle(13.sp, FontWeight.Normal, c.ink, align = TextAlign.Center),
             cursorBrush = SolidColor(Color.Transparent),
@@ -705,6 +709,7 @@ private fun RatingBlock(flow: AddFlow) {
                 color = when (cls) { RateClass.Good -> c.cg; RateClass.Mid -> c.cy; RateClass.Bad -> c.cr; else -> c.mut }
             )
         }
+    }
     }
 }
 

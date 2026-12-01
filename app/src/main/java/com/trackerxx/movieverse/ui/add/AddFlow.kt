@@ -563,8 +563,10 @@ class AddFlow(
             toast.show("Select a status first")
             return true
         }
-        fmtFr()
-        val sv = Js.round(ratingValue() * 10) / 10
+        // my rating counts only for the Watched status; other statuses never get a new rating
+        val rated = fstat == "watched"
+        if (rated) fmtFr()
+        val sv = if (rated) Js.round(ratingValue() * 10) / 10 else 0.0
         var eid = editId
         var reAdd = false
         val pk = pick
@@ -596,8 +598,10 @@ class AddFlow(
             mv.set("country", fc.trim())
             mv.status = fstat
             mv.folder = fsel
-            mv.set("score", sv)
-            mv.set("rating", sv / 2)
+            if (rated) {
+                mv.set("score", sv)
+                mv.set("rating", sv / 2)
+            }
         } else {
             mv = Movie()
             mv.title = title
