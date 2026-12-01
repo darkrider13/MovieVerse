@@ -660,12 +660,13 @@ private fun StarMeter(value: Double) {
 
 @Composable
 private fun RatingBlock(flow: AddFlow) {
+    // my rating is shown only when status is Watched; for every other status the whole section is hidden
+    if (flow.fstat != "watched") return
     val c = Mv.c
     val v = flow.ratingValue()
     val vs = if (v == Math.floor(v)) Js.toFixed(v, 0) else Js.toFixed(v, 1)
-    // my rating can be given only for a movie that is already watched (status Watched); other statuses show it dimmed and locked
-    val canRate = flow.fstat == "watched"
-    Column(Modifier.fillMaxWidth().alpha(if (canRate) 1f else 0.4f)) {
+    val canRate = true
+    Column(Modifier.fillMaxWidth()) {
     DlgLabel("My rating") {
         MvText(if (v != 0.0) "($vs out of 10)" else "(out of 10)", size = 12.sp, weight = FontWeight.Bold, color = c.mut)
     }
