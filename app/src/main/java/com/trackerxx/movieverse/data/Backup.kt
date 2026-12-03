@@ -13,10 +13,10 @@ object Backup {
 
     const val JSON_MIME = "application/json"
 
-    /** movieverse-backup-YYYY-MM-DD_HH-mm-ss.xlsx (or .json) */
+    /** movieverse-DD-MM-YYYY_HH-mm-ss.xlsx (or .json), e.g. movieverse-03-12-2026_21-31-44.xlsx */
     fun fileName(json: Boolean = false, c: Calendar = Calendar.getInstance()): String {
         fun z(n: Int) = if (n < 10) "0$n" else "$n"
-        return "movieverse-backup-" + c.get(Calendar.YEAR) + "-" + z(c.get(Calendar.MONTH) + 1) + "-" + z(c.get(Calendar.DAY_OF_MONTH)) +
+        return "movieverse-" + z(c.get(Calendar.DAY_OF_MONTH)) + "-" + z(c.get(Calendar.MONTH) + 1) + "-" + c.get(Calendar.YEAR) +
             "_" + z(c.get(Calendar.HOUR_OF_DAY)) + "-" + z(c.get(Calendar.MINUTE)) + "-" + z(c.get(Calendar.SECOND)) + (if (json) ".json" else ".xlsx")
     }
 
