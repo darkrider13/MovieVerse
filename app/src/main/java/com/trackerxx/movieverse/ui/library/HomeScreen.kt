@@ -93,6 +93,7 @@ import com.trackerxx.movieverse.ui.theme.MvText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import androidx.compose.foundation.gestures.Orientation
@@ -462,11 +463,27 @@ fun HomeScreen(splashGone: Boolean) {
     val barBox = remember { FloatArray(3) }
     // A swipe that starts on the Kotlin header (welcome box / buttons) scrolls the WebView page too. It now flings like a normal
     // list (before it stopped dead the moment the finger lifted, which felt like the page got stuck).
+    // View.scrollBy / scrollTo have no limit of their own, so the header could slide up past the end of the page while the cards
+    // stayed where they were. This is the lowest point the page really has (+1 CSS px: contentHeight is a rounded number).
+    fun maxScroll(w: android.webkit.WebView): Int =
+        (((w.contentHeight + 1) * dens).roundToInt() - w.height).coerceAtLeast(0)
+    // the list got shorter (another tab, filter, refresh): bring the header back to where the page really is
+    LaunchedEffect(grid) {
+        snapshotFlow { Triple(grid.contentH, grid.scrollY, grid.scrolling) }
+            .collectLatest { (ch, _, busy) ->
+                if (ch <= 0 || busy) return@collectLatest
+                delay(150)
+                val w = grid.web ?: return@collectLatest
+                val max = maxScroll(w)
+                if (w.scrollY > max) w.scrollTo(0, max)
+            }
+    }
     val headScroll = rememberScrollableState { d ->
         val w = grid.web
         if (w == null) 0f else {
             val before = w.scrollY
-            w.scrollBy(0, (-d).roundToInt())
+            val max = maxOf(maxScroll(w), before)   // a swipe never moves it further than the end of the page
+            w.scrollTo(0, (before - d.roundToInt()).coerceIn(0, max))
             (before - w.scrollY).toFloat()
         }
     }
